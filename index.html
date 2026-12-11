@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Science Test Study Guide</title>
+  <!-- Load Tailwind CSS for responsive layout and utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              950: '#052e16',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+            },
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f0fdf4;
+      color: #052e16;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth input and textarea styling */
+    .study-input {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .study-input:focus {
+      outline: none;
+      border-color: #059669;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    .study-input.filled {
+      background-color: #ecfdf5;
+      border-color: #059669;
+    }
+
+    textarea.study-textarea {
+      resize: vertical;
+      min-height: 60px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    textarea.study-textarea:focus {
+      outline: none;
+      border-color: #059669;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    /* Flashcard 3D flip animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 255px;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      border-radius: 1rem;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Print Stylesheet: Expands all modules, hides UI controls, converts textareas into full-height blocks */
+    @media print {
+      @page {
+        margin: 0.5in;
+        size: letter;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt !important;
+        line-height: 1.4 !important;
+      }
+
+      .no-print,
+      #action-toolbar,
+      #module-nav-bar,
+      #flashcard-modal,
+      #confirm-modal,
+      #toast-container,
+      .study-hint-box,
+      .hint-toggle-btn,
+      .add-custom-btn,
+      .remove-custom-btn,
+      .word-bank-tip,
+      .check-matches-btn,
+      .pii-pill-group {
+        display: none !important;
+      }
+
+      header.main-header {
+        background: #ffffff !important;
+        color: #064e3b !important;
+        border-bottom: 2px solid #064e3b !important;
+        padding: 0 0 10px 0 !important;
+        margin-bottom: 12px !important;
+        box-shadow: none !important;
+      }
+
+      header.main-header h1,
+      header.main-header p {
+        color: #064e3b !important;
+      }
+
+      .student-info-card {
+        border: 1.5px solid #94a3b8 !important;
+        background: #f8fafc !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+      }
+
+      .module-section {
+        display: block !important;
+        box-shadow: none !important;
+        border: 1.5px solid #cbd5e1 !important;
+        margin-bottom: 16px !important;
+        background: #ffffff !important;
+      }
+
+      .module-body {
+        display: block !important;
+      }
+
+      .question-card,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      input[type="text"],
+      select {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+
+      /* Hide interactive textareas and display print-mirror text blocks so long answers never clip */
+      textarea.study-textarea {
+        display: none !important;
+      }
+
+      .print-mirror {
+        display: block !important;
+        white-space: pre-wrap;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 8px;
+        min-height: 38px;
+        font-size: 9.5pt;
+        color: #000000;
+        background-color: #ffffff;
+      }
+
+      .print-pii-badge {
+        display: inline-block !important;
+        font-weight: 700;
+        font-size: 9pt;
+        margin-bottom: 4px;
+        color: #064e3b;
+      }
+
+      th {
+        background-color: #ecfdf5 !important;
+        color: #064e3b !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+	       /* Compact student review sheet */
+      header.main-header {
+        padding-bottom: 4px !important;
+        margin-bottom: 6px !important;
+      }
+
+      header.main-header h1 {
+        font-size: 18pt !important;
+        margin-bottom: 2px !important;
+      }
+
+      header.main-header p {
+        font-size: 9pt !important;
+      }
+
+      .student-info-card {
+        padding: 6px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .module-section {
+        margin-bottom: 8px !important;
+        border: 1px solid #999 !important;
+        break-inside: auto !important;
+      }
+
+      .module-section h2,
+      .module-section h3 {
+        font-size: 12pt !important;
+        margin: 4px 0 !important;
+      }
+
+      .module-body {
+        padding: 8px !important;
+      }
+
+      .question-card {
+        padding: 6px !important;
+        margin-bottom: 6px !important;
+        break-inside: avoid !important;
+      }
+
+      .print-mirror {
+        min-height: 28px !important;
+        padding: 4px 6px !important;
+        font-size: 9pt !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Banner -->
+  <header class="main-header bg-forest-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <!-- Inline Computer Science Network / Shield SVG Icon -->
+        <div class="p-2.5 bg-brand-500/20 border border-brand-400/40 rounded-xl shrink-0 no-print">
+          <svg class="w-8 h-8 text-brand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+            <path d="M9 10l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-400 mb-1 no-print">
+            <span>CS2 Study Guide • Modules 1–5</span>
+            <span id="autosave-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 text-[11px] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+              Saved to Browser
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Computer Science Test Study Guide</h1>
+          <p class="text-emerald-100 text-sm mt-1 max-w-2xl">
+            Complete each section using your class notes, assignments, and reference materials. Write your answers in your own words, practice with flashcards, and download or print your personal copy.
+          </p>
+        </div>
+      </div>
+
+      <!-- Overall Progress Pill -->
+      <div class="bg-forest-950/75 border border-emerald-700/70 rounded-xl p-3.5 min-w-[220px] no-print">
+        <div class="flex items-center justify-between text-xs font-semibold text-emerald-100 mb-1.5">
+          <span>Study Completion</span>
+          <span id="overall-percent" class="text-brand-400 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-forest-800 rounded-full overflow-hidden">
+          <div id="overall-progress-bar" class="h-full bg-brand-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+        <p id="overall-progress-count" class="text-[11px] text-emerald-200/80 mt-1.5">0 of 72 items completed</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Action Toolbar -->
+  <div id="action-toolbar" class="bg-white border-b border-emerald-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+          
+        <!-- Download Standalone Student HTML Copy -->
+        <button type="button" onclick="downloadStudentCopy()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer" title="Save a personal HTML copy with all your answers included">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Save My Copy (.html)</span>
+        </button>
+
+
+        <!-- Print / Save PDF -->
+        <button type="button" onclick="prepareAndPrint()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+
+        <!-- Flashcard Quiz Mode -->
+        <button type="button" onclick="openFlashcards()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-950 border border-lime-400 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Flashcard Quiz</span>
+        </button>
+
+        <!-- Quiz Me: practice questions from the study guide -->
+        <button type="button" onclick="openQuizMe()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-950 border border-emerald-400 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Quiz Me</span>
+        </button>
+
+        <!-- Toggle Study Hints Globally -->
+        <button type="button" onclick="toggleAllHints()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-50 hover:bg-brand-100 text-forest-900 border border-brand-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span id="toggle-hints-label">Toggle Study Hints</span>
+        </button>
+      </div>
+
+      <!-- Data Backup / Restore / Reset -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-200 font-medium text-xs transition cursor-pointer" title="Download backup file to move work to another device">
+          <span>Export Data (.json)</span>
+        </button>
+        <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-200 font-medium text-xs transition cursor-pointer" title="Load a saved JSON backup file">
+          <span>Import Data</span>
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+        <button type="button" onclick="requestReset()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium text-xs transition cursor-pointer" title="Clear all answers and start fresh">
+          <span>Reset Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Student Information & Module 1-5 Completion Checklist Card -->
+    <section class="student-info-card bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">First Name</label>
+          <input type="text" id="student-name" maxlength="40" placeholder="First name" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+        <div>
+          <label for="student-last-initial" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Last Initial</label>
+          <input type="text" id="student-last-initial" maxlength="1" placeholder="A" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950 uppercase" />
+        </div>
+        <div>
+          <label for="student-period" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Class Period</label>
+          <input type="text" id="student-period" maxlength="20" placeholder="e.g., 7th" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+        <div>
+          <label for="student-date" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Date</label>
+          <input type="text" id="student-date" placeholder="MM/DD/YYYY" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <button id="load-student-btn" type="button" onclick="loadStudentProgress()" class="flex-1 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition cursor-pointer">Load My Progress</button>
+          <button id="switch-student-btn" type="button" onclick="switchStudent()" class="hidden px-3 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-forest-900 text-sm font-bold transition cursor-pointer">Switch Student</button>
+        </div>
+      </div>
+      <p id="student-login-help" class="text-xs text-forest-700">Enter your first name, last initial, and class period. Your progress will load automatically on this device next time.</p>
+
+      <!-- Module 1–5 Completion Checklist -->
+      <div class="pt-3.5 border-t border-emerald-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900">Module 1–5 Completion Checklist</span>
+          <span class="text-[11px] text-forest-700 no-print">Auto-checks when a module is completed (or click any module to check off manually)</span>
+        </div>
+        <div id="module-checklist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Quick How-To Banner -->
+      <div class="pt-3 border-t border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-forest-800 no-print">
+        <p>
+          <strong class="text-forest-950">Your Personal Copy:</strong> Your progress saves to your student record in Cloudflare and is backed up in this browser. Click <strong>Save My Copy (.html)</strong> anytime to download your own file to turn in or keep.
+        </p>
+        <span class="text-brand-700 font-semibold shrink-0">Tip: Use Toggle Study Hints to self-check!</span>
+      </div>
+    </section>
+
+    <!-- Module Filter Bar & Expand/Collapse Controls -->
+    <nav id="module-nav-bar" class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 no-print" aria-label="Unit Module Navigation">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="all" onclick="setModuleFilter('all')" class="mod-tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-forest-900 text-white shadow-sm transition cursor-pointer">
+          All Modules (1–5)
+        </button>
+        <button type="button" data-filter="mod1" onclick="setModuleFilter('mod1')" class="mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          1. Networks & Packets
+        </button>
+        <button type="button" data-filter="mod2" onclick="setModuleFilter('mod2')" class="mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          2. Cybersecurity
+        </button>
+        <button type="button" data-filter="mod3" onclick="setModuleFilter('mod3')" class="mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          3. Networks & IoT
+        </button>
+        <button type="button" data-filter="mod4" onclick="setModuleFilter('mod4')" class="mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          4. Privacy & PII
+        </button>
+        <button type="button" data-filter="mod5" onclick="setModuleFilter('mod5')" class="mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          5. Digital Citizenship
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 self-end md:self-center bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
+        <button type="button" onclick="expandCollapseAll(true)" class="text-xs font-bold text-brand-700 hover:underline cursor-pointer">Expand All</button>
+        <span class="text-emerald-300">|</span>
+        <button type="button" onclick="expandCollapseAll(false)" class="text-xs font-semibold text-slate-600 hover:underline cursor-pointer">Collapse All</button>
+      </div>
+    </nav>
+
+    <!-- Container where all 5 modules are rendered -->
+    <div id="modules-container" class="space-y-6"></div>
+
+    <!-- Unit Summary, Mastery Self-Check & Additional Notes -->
+    <section id="unit-summary-section" class="module-section bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+      <div class="bg-forest-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Wrap-Up & Test Prep</span>
+          <h2 class="text-lg sm:text-xl font-bold">Unit Summary, Confidence Check & Self-Reflection</h2>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Module Confidence Tracker -->
+        <div>
+          <h3 class="text-sm font-bold text-forest-950 mb-2">Module Mastery Self-Rating (Click to mark your readiness before the test)</h3>
+          <div id="mastery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+
+        <!-- Additional Student Notes & Self-Reflection -->
+        <div>
+          <label for="unit-extra-notes" class="block text-sm font-bold text-forest-950 mb-1.5">
+            Additional Class Notes, Self-Reflection, or Questions to Ask Before the Test
+          </label>
+          <textarea id="unit-extra-notes" rows="4" placeholder="Add extra vocabulary terms, key formulas, security rules, or questions for your teacher..." class="study-textarea w-full p-3 rounded-xl border border-emerald-300 bg-emerald-50/40 focus:bg-white text-sm text-forest-950"></textarea>
+          <div class="print-mirror hidden" data-mirror-for="unit-extra-notes"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-forest-800/75 no-print">
+    Computer Science Test Interactive Study Guide (CS2 Semester 1) • Work saves automatically to your Cloudflare student record. Click <strong>Save My Copy (.html)</strong> anytime to export your personal copy.
+  </footer>
+
+  <!-- Flashcard Quiz Modal -->
+  <div id="flashcard-modal" class="fixed inset-0 z-50 hidden bg-forest-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="fc-modal-title">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-emerald-200 overflow-hidden">
+      <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 id="fc-modal-title" class="font-bold text-lg">CS2 Vocabulary & Cybersecurity Flashcards</h2>
+          <p id="fc-counter" class="text-xs text-brand-400 font-semibold">Card 1 of 24</p>
+        </div>
+        <button type="button" onclick="closeFlashcards()" class="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition cursor-pointer" aria-label="Close Flashcards">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <select id="fc-topic-filter" onchange="filterFlashcards()" class="px-3 py-1.5 rounded-lg border border-emerald-300 text-xs font-semibold text-forest-900 bg-emerald-50">
+            <option value="all">All Modules + Custom Terms</option>
+            <option value="mod1">Module 1: Networks, Binary & Packets</option>
+            <option value="mod2">Module 2: Cybersecurity & Staying Safe Online</option>
+            <option value="mod3">Module 3: Network Types, Connections & IoT</option>
+            <option value="mod4">Module 4: Privacy & PII</option>
+            <option value="mod5">Module 5: Digital Citizenship & Account Security</option>
+          </select>
+
+          <button type="button" onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-900 text-xs font-semibold transition cursor-pointer">
+            Shuffle Deck
+          </button>
+        </div>
+
+        <div class="perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
+          <div id="fc-inner" class="flashcard-inner">
+            <!-- Front -->
+            <div class="flashcard-face bg-gradient-to-br from-emerald-50 to-teal-100/70 border-2 border-brand-500/40 shadow-inner text-center">
+              <span id="fc-badge" class="px-2.5 py-0.5 rounded-full bg-brand-600/15 text-brand-700 text-xs font-bold uppercase tracking-wider mb-3">Module 1</span>
+              <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold text-forest-950">The Internet</h3>
+              <p class="text-xs text-forest-700 mt-4">Click card to flip for answer / explanation</p>
+            </div>
+            <!-- Back -->
+            <div class="flashcard-face flashcard-back bg-forest-900 text-white border-2 border-brand-400 text-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-400 mb-2">Study Definition / Key Concept</span>
+              <p id="fc-back-text" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+              <p id="fc-student-answer" class="text-xs text-lime-300 mt-3 italic"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-5 gap-3">
+          <button type="button" onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm transition cursor-pointer">
+            ? Previous
+          </button>
+          <button type="button" onclick="flipFlashcard()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition cursor-pointer">
+            Flip Card
+          </button>
+          <button type="button" onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm transition cursor-pointer">
+            Next ?
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Me Modal -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-forest-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-emerald-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 id="quiz-modal-title" class="font-bold text-lg">Quiz Me</h2>
+          <p id="quiz-counter" class="text-xs text-brand-400 font-semibold">Question 1</p>
+        </div>
+        <button type="button" onclick="closeQuizMe()" class="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition cursor-pointer" aria-label="Close Quiz">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="quiz-module" class="text-xs font-bold uppercase tracking-wider text-brand-700">Module</span>
+          <span id="quiz-score" class="text-xs font-bold text-forest-800">0 correct • 0 to review</span>
+        </div>
+        <p id="quiz-question" class="text-base sm:text-lg font-bold text-forest-950"></p>
+        <textarea id="quiz-response" rows="3" placeholder="Type your answer here, then check the study hint..." class="study-textarea w-full p-3 rounded-xl border border-emerald-300 bg-emerald-50/30 text-sm text-forest-950"></textarea>
+        <div id="quiz-hint" class="hidden p-3 rounded-xl bg-lime-50 border border-lime-300 text-sm text-forest-950"><strong>Study Guide Answer / Key Idea:</strong> <span id="quiz-hint-text"></span></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleQuizHint()" id="quiz-hint-button" class="px-3 py-2 rounded-lg bg-lime-100 hover:bg-lime-200 border border-lime-300 text-forest-950 text-sm font-semibold">Show Study Hint</button>
+          <button type="button" onclick="markQuizAnswer(true)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">I Knew It</button>
+          <button type="button" onclick="markQuizAnswer(false)" class="px-3 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-forest-950 text-sm font-bold">Need More Practice</button>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-emerald-100">
+          <button type="button" onclick="closeQuizMe()" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 text-sm font-semibold">Finish</button>
+          <button type="button" onclick="nextQuizQuestion()" class="px-4 py-2 rounded-lg bg-forest-900 hover:bg-forest-800 text-white text-sm font-bold">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-forest-950/65 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-200">
+      <h3 class="text-lg font-bold text-forest-950">Reset All Study Guide Answers?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        This will clear all your written responses, matching table selections, PII ratings, custom rows, and confidence ratings in this browser. Make sure you have saved your copy first!
+      </p>
+      <div class="flex items-center justify-end gap-2.5 mt-5">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm cursor-pointer">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Embedded Student Data Snapshot for Standalone Saved HTML Copy -->
+  <script id="embedded-student-data" type="application/json">null</script>
+
+  <script>
+    /**
+     * Storage Key for CS2 Semester 1 Study Guide
+     */
+    const STORAGE_KEY = 'cs2_s1_study_guide_v1';
+    const STUDENT_IDENTITY_KEY = 'cs2_s1_active_student_v1';
+    const API_BASE_URL = 'https://cs2-section-1-study-guide.peyton-pocock.workers.dev';
+    let currentStudent = null;
+    let cloudSyncTimer = null;
+    let isLoadingFromCloud = false;
+
+    /**
+     * Complete Curriculum Data Structure across Modules 1–5 (All 41 Questions + Interactive Charts)
+     */
+    const MODULES_DATA = [
+      {
+        id: 'mod1',
+        number: 1,
+        shortTitle: '1. Networks, Binary & Packets',
+        title: 'Module 1: Networks, Binary & Packets',
+        subtitle: 'Core internet infrastructure, binary representation, packets, and routing',
+        subsections: [
+          {
+            heading: 'Key Vocabulary',
+            type: 'questions',
+            items: [
+              {
+                id: 'q1',
+                num: 1,
+                prompt: 'What is the internet, and what does it allow devices to do?',
+                hint: 'A global network of interconnected computer networks that allows devices worldwide to communicate and share data.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q2',
+                num: 2,
+                prompt: 'What is the World Wide Web (www) used for?',
+                hint: 'A system of interlinked websites, web pages, and multimedia resources accessed over the internet using a web browser.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q3',
+                num: 3,
+                prompt: 'What is a computer network?',
+                hint: 'Two or more computing devices connected together (via cables or wireless signals) to share data and resources.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q4',
+                num: 4,
+                prompt: 'What two digits are used in the binary number system?',
+                hint: '0 and 1 (representing off/on electrical, light, or radio states).',
+                inputType: 'text'
+              },
+              {
+                id: 'q5',
+                num: 5,
+                prompt: 'What is a packet, and what is its purpose?',
+                hint: 'A small chunk of data broken down from a larger message, containing payload data plus sender/destination routing labels.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q6',
+                num: 6,
+                prompt: 'What does routing determine when information travels across a network?',
+                hint: 'The path or sequence of routers/connections packets take from the source device to the destination.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: 'Understanding Internet Packets',
+            type: 'questions',
+            items: [
+              {
+                id: 'q7',
+                num: 7,
+                prompt: 'Explain two reasons why sending information in small pieces can be useful.',
+                hint: '1) Avoids hogging a single connection so many users share bandwidth; 2) Only lost/corrupted packets need to be resent rather than the entire file.',
+                inputType: 'multi-labeled',
+                fields: [
+                  { key: 'q7_r1', label: 'Reason 1:' },
+                  { key: 'q7_r2', label: 'Reason 2:' }
+                ]
+              },
+              {
+                id: 'q8',
+                num: 8,
+                prompt: 'What happens when information needs to travel from one device to another over the internet?',
+                hint: 'Data is broken into numbered packets, routed across multiple network nodes/routers, and reassembled in order at the destination.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q9',
+                num: 9,
+                prompt: 'Does information always have to travel along the same path to reach its destination? Explain your thinking.',
+                hint: 'No—packets can take different routes dynamically depending on network traffic, congestion, or outages (fault tolerance/redundancy).',
+                inputType: 'textarea'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod2',
+        number: 2,
+        shortTitle: '2. Cybersecurity & Safety',
+        title: 'Module 2: Cybersecurity & Staying Safe Online',
+        subtitle: 'Identifying common cyberattacks, malware types, and safe response habits',
+        subsections: [
+          {
+            heading: 'Cybersecurity Term Matching',
+            type: 'matching',
+            instructions: 'Write or select the correct cybersecurity term next to each description. Click any Word Bank chip to insert it into your selected row!',
+            wordBank: [
+              'Phishing',
+              'Smishing',
+              'Brute Force',
+              'Identity Theft',
+              'Malware',
+              'Adware',
+              'Bad Bots',
+              'Ransomware',
+              'Trojans',
+              'Keylogging'
+            ],
+            rows: [
+              { id: 'm1', num: 1, desc: 'Repeatedly trying different password combinations', answer: 'Brute Force' },
+              { id: 'm2', num: 2, desc: "Using another person's identity without permission", answer: 'Identity Theft' },
+              { id: 'm3', num: 3, desc: 'A deceptive attack commonly delivered through email', answer: 'Phishing' },
+              { id: 'm4', num: 4, desc: 'Software designed to cause harm or unwanted activity', answer: 'Malware' },
+              { id: 'm5', num: 5, desc: 'Software associated with unwanted or deceptive advertisements', answer: 'Adware' },
+              { id: 'm6', num: 6, desc: 'Automated programs that repeatedly perform unwanted tasks', answer: 'Bad Bots' },
+              { id: 'm7', num: 7, desc: 'Malicious software that locks or encrypts files and may demand payment', answer: 'Ransomware' },
+              { id: 'm8', num: 8, desc: 'Malicious software disguised as a legitimate program', answer: 'Trojans' },
+              { id: 'm9', num: 9, desc: 'Recording the keys typed on a keyboard', answer: 'Keylogging' },
+              { id: 'm10', num: 10, desc: 'A phishing scam delivered through text messages', answer: 'Smishing' }
+            ]
+          },
+          {
+            heading: 'Staying Safe Online',
+            type: 'questions',
+            items: [
+              {
+                id: 'q11',
+                num: 11,
+                prompt: 'You receive an unexpected message asking you to click a link and enter personal information. Describe two safe actions you should take.',
+                hint: 'Do not click the link or reply; verify directly through the official website/app; report/delete the message.',
+                inputType: 'multi-labeled',
+                fields: [
+                  { key: 'q11_a1', label: 'Action 1:' },
+                  { key: 'q11_a2', label: 'Action 2:' }
+                ]
+              },
+              {
+                id: 'q12',
+                num: 12,
+                prompt: 'What is one difference between phishing and smishing?',
+                hint: 'Phishing typically arrives via email (or general deceptive messages), whereas smishing specifically uses SMS / text messages.',
+                inputType: 'textarea'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod3',
+        number: 3,
+        shortTitle: '3. Networks, Cables & IoT',
+        title: 'Module 3: Network Types, Connections & IoT',
+        subtitle: 'PAN, LAN, WAN coverage, physical transmission media, and smart connected devices',
+        subsections: [
+          {
+            heading: 'Network Types Chart (PAN, LAN, WAN)',
+            type: 'network-chart',
+            rows: [
+              {
+                id: 'net_pan',
+                label: 'PAN',
+                sublabel: 'Personal Area Network',
+                hintArea: 'Very short range around one person (a few meters / ~30 ft).',
+                hintExample: 'Bluetooth headphones connected to a phone or smartwatch.'
+              },
+              {
+                id: 'net_lan',
+                label: 'LAN',
+                sublabel: 'Local Area Network',
+                hintArea: 'A single building, home, classroom, or school campus.',
+                hintExample: 'Home Wi-Fi network or school computer lab.'
+              },
+              {
+                id: 'net_wan',
+                label: 'WAN',
+                sublabel: 'Wide Area Network',
+                hintArea: 'Large geographical areas across cities, countries, or the globe.',
+                hintExample: 'The Internet or a nationwide bank/company network.'
+              }
+            ]
+          },
+          {
+            heading: 'Network Scale Comparison',
+            type: 'questions',
+            items: [
+              {
+                id: 'q13',
+                num: 13,
+                prompt: 'What is the difference between a small local network and a network that covers a large geographical area?',
+                hint: 'A LAN connects devices within a limited local space (like one building) at high speeds, while a WAN connects multiple LANs across wide distances using ISP infrastructure.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: '14. Connection Types Chart',
+            type: 'connection-chart',
+            rows: [
+              {
+                id: 'conn_copper',
+                label: 'Copper wire',
+                hintSignal: 'Electrical impulses / signals'
+              },
+              {
+                id: 'conn_fiber',
+                label: 'Fiber-optic cable',
+                hintSignal: 'Pulses of light'
+              }
+            ]
+          },
+          {
+            heading: 'Communication Infrastructure & Internet of Things (IoT)',
+            type: 'questions',
+            items: [
+              {
+                id: 'q15',
+                num: 15,
+                prompt: 'What invention from the late 1800s helped lead to the widespread copper-wire infrastructure used for communication?',
+                hint: 'The telephone (invented in 1876) and telegraph lines laid the foundation for copper-wire networks.',
+                inputType: 'text'
+              },
+              {
+                id: 'q16',
+                num: 16,
+                prompt: 'What does Internet of Things (IoT) mean?',
+                hint: 'Everyday physical objects/appliances embedded with sensors and software that connect to the internet to collect and exchange data.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q17',
+                num: 17,
+                prompt: 'Give one example of an everyday object that connects to the internet. Explain what it can do.',
+                hint: 'Object: Smart thermostat / smart speaker / fitness watch. What it does: Adjusts home temperature remotely or tracks heart rate and syncs to an app.',
+                inputType: 'multi-labeled',
+                fields: [
+                  { key: 'q17_obj', label: 'Object:' },
+                  { key: 'q17_does', label: 'What it does:' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod4',
+        number: 4,
+        shortTitle: '4. Privacy & PII',
+        title: 'Module 4: Privacy & Personally Identifiable Information (PII)',
+        subtitle: 'Evaluating sensitive personal data, web tracking, and online privacy protection',
+        subsections: [
+          {
+            heading: 'Key Vocabulary',
+            type: 'questions',
+            items: [
+              {
+                id: 'q18',
+                num: 18,
+                prompt: 'What does PII stand for?',
+                hint: 'Personally Identifiable Information',
+                inputType: 'text'
+              },
+              {
+                id: 'q19',
+                num: 19,
+                prompt: 'Explain what personally identifiable information is.',
+                hint: 'Any data that can be used on its own or combined with other details to uniquely identify, contact, or locate a specific individual.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q20',
+                num: 20,
+                prompt: 'What is a cookie, and why might a website use one?',
+                hint: 'A small text file stored in your web browser used to remember login status, preferences, shopping cart items, or browsing activity.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: '21. PII Evaluation Table',
+            type: 'pii-table',
+            instructions: 'Review each type of information. Select a classification pill and explain whether it could identify someone directly or when combined with other details.',
+            rows: [
+              {
+                id: 'pii_school_id',
+                label: 'School ID number',
+                hint: 'Yes — uniquely assigned to one specific student within a school or district.'
+              },
+              {
+                id: 'pii_bank',
+                label: 'Bank account number',
+                hint: 'Yes — sensitive financial identifier tied directly to a specific person.'
+              },
+              {
+                id: 'pii_address',
+                label: 'Home address',
+                hint: 'Yes — directly identifies where a specific person or family lives.'
+              },
+              {
+                id: 'pii_hair',
+                label: 'Hair color',
+                hint: 'Not alone, but when combined with other traits (school, height, age) it helps narrow down a person.'
+              },
+              {
+                id: 'pii_age',
+                label: 'Age',
+                hint: 'Not alone (many people share the same age), but can help identify someone when combined with other info.'
+              },
+              {
+                id: 'pii_birthday',
+                label: 'Birthday',
+                hint: 'Combined / Quasi-identifier — especially with name or ZIP code, exact birth date strongly narrows identity.'
+              },
+              {
+                id: 'pii_height',
+                label: 'Height',
+                hint: 'Not alone, but contributes to identifying an individual when combined with other descriptors.'
+              }
+            ]
+          },
+          {
+            heading: 'Online Tracking & Protecting Your Privacy',
+            type: 'questions',
+            items: [
+              {
+                id: 'q22',
+                num: 22,
+                prompt: 'Can websites collect information about your online activity even when you are not clicking on anything? Explain how you think this could happen.',
+                hint: 'Yes—through tracking pixels, third-party cookies, IP address logging, browser fingerprinting, and measuring scroll depth or time spent viewing.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q23',
+                num: 23,
+                prompt: 'Why can information shared online create privacy risks later?',
+                hint: 'Online data can be copied, archived, sold, or breached, making it permanent and usable for identity theft, scams, or future background checks.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q24',
+                num: 24,
+                prompt: 'What are two ways you can help protect your personal information online?',
+                hint: 'Adjust privacy settings to limit sharing; avoid posting sensitive details; clear/block third-party cookies; use strong passwords.',
+                inputType: 'multi-labeled',
+                fields: [
+                  { key: 'q24_w1', label: 'Way 1:' },
+                  { key: 'q24_w2', label: 'Way 2:' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod5',
+        number: 5,
+        shortTitle: '5. Digital Citizenship & Security',
+        title: 'Module 5: Digital Citizenship & Account Security',
+        subtitle: 'Ethical online behavior, copyright, digital footprint management, and strong authentication',
+        subsections: [
+          {
+            heading: 'Digital Citizenship & Footprint Vocabulary',
+            type: 'questions',
+            items: [
+              {
+                id: 'q25',
+                num: 25,
+                prompt: 'What does it mean to be a good digital citizen?',
+                hint: 'Using technology safely, responsibly, respectfully, and ethically when interacting with others online.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q26',
+                num: 26,
+                prompt: 'What is a digital footprint?',
+                hint: 'The trail of data you leave behind when using the internet (posts, photos, search history, comments, and site visits).',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q27',
+                num: 27,
+                prompt: 'What is copyright, and why should people respect it?',
+                hint: 'Legal protection giving creators exclusive rights to their original works; respecting it gives credit and fair compensation to creators.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q28',
+                num: 28,
+                prompt: 'What is intellectual property? Give an example.',
+                hint: 'Creations of the mind (art, music, books, code, logos, inventions) protected by law. Example: A song, video game code, or novel.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: 'Managing Your Digital Footprint',
+            type: 'questions',
+            items: [
+              {
+                id: 'q29',
+                num: 29,
+                prompt: 'List three actions that can help you manage your digital footprint.',
+                hint: '1) Review privacy settings; 2) Search your own name periodically; 3) Delete old unused accounts or posts and think before sharing.',
+                inputType: 'bullet-list',
+                fields: [
+                  { key: 'q29_1', label: '?' },
+                  { key: 'q29_2', label: '?' },
+                  { key: 'q29_3', label: '?' }
+                ]
+              },
+              {
+                id: 'q30',
+                num: 30,
+                prompt: 'Why should you think carefully before posting something online?',
+                hint: 'Once posted, screenshots or shares mean you lose control over who sees it, and it can affect your reputation, relationships, or future opportunities.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q31',
+                num: 31,
+                prompt: 'Why is it respectful to ask permission before tagging someone in a picture or including them in a post?',
+                hint: 'It respects their privacy and lets them control what appears on their own digital footprint.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: 'Good Digital Citizenship',
+            type: 'questions',
+            items: [
+              {
+                id: 'q32',
+                num: 32,
+                prompt: 'List four ways to be a responsible digital citizen.',
+                hint: '1) Treat others kindly; 2) Fact-check before sharing; 3) Respect copyright/cite sources; 4) Protect private info and report harm.',
+                inputType: 'bullet-list',
+                fields: [
+                  { key: 'q32_1', label: '?' },
+                  { key: 'q32_2', label: '?' },
+                  { key: 'q32_3', label: '?' },
+                  { key: 'q32_4', label: '?' }
+                ]
+              },
+              {
+                id: 'q33',
+                num: 33,
+                prompt: 'What should you do if you see someone being cyberbullied online?',
+                hint: 'Do not join in or share it; save evidence/screenshots; report the behavior to the platform or a trusted adult; support the target.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: 'Account Security Vocabulary',
+            type: 'questions',
+            items: [
+              {
+                id: 'q34',
+                num: 34,
+                prompt: 'What makes a password strong?',
+                hint: 'Long length (12+ characters), unique to each account, unpredictable, and uses a mix of uppercase, lowercase, numbers, and symbols.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q35',
+                num: 35,
+                prompt: 'What is a passphrase?',
+                hint: 'A sequence of four or more random, unrelated words strung together—easy for humans to remember but very long and hard for computers to crack.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q36',
+                num: 36,
+                prompt: 'What is two-factor authentication (2FA)?',
+                hint: 'A security step requiring two different forms of verification (such as a password plus a code sent to your phone or authenticator app) to log in.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q37',
+                num: 37,
+                prompt: 'What is biometric authentication? Give an example.',
+                hint: 'Verifying identity using unique physical body traits. Example: Fingerprint scan, facial recognition (Face ID), or iris scan.',
+                inputType: 'textarea'
+              }
+            ]
+          },
+          {
+            heading: 'Protecting Your Accounts',
+            type: 'questions',
+            items: [
+              {
+                id: 'q38',
+                num: 38,
+                prompt: 'List four recommendations for keeping online accounts secure.',
+                hint: '1) Use unique strong passwords/passphrases; 2) Enable 2FA; 3) Use a password manager; 4) Log out on shared devices and watch for phishing.',
+                inputType: 'bullet-list',
+                fields: [
+                  { key: 'q38_1', label: '?' },
+                  { key: 'q38_2', label: '?' },
+                  { key: 'q38_3', label: '?' },
+                  { key: 'q38_4', label: '?' }
+                ]
+              },
+              {
+                id: 'q39',
+                num: 39,
+                prompt: 'Why is using the same password for multiple accounts risky?',
+                hint: 'If one website suffers a data breach, hackers can use credential stuffing to break into all of your other accounts.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q40',
+                num: 40,
+                prompt: "Why can a person's name or other easy-to-find personal information make a password less secure?",
+                hint: 'Attackers can easily find names, birthdays, pets, or school names on social media and guess them quickly.',
+                inputType: 'textarea'
+              },
+              {
+                id: 'q41',
+                num: 41,
+                prompt: 'Besides adding special characters, what other password features can help make a password harder to guess?',
+                hint: 'Increasing total length (e.g., 14–16+ characters), avoiding dictionary words/patterns, and using random multi-word passphrases.',
+                inputType: 'textarea'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * Flashcard Deck Data covering all 5 Modules
+     */
+    const BASE_FLASHCARDS = [
+      { mod: 'mod1', modLabel: 'Module 1: Networks, Binary & Packets', front: 'The Internet', back: 'A global network of interconnected computer networks allowing devices worldwide to communicate and share information.' },
+      { mod: 'mod1', modLabel: 'Module 1: Networks, Binary & Packets', front: 'World Wide Web (WWW)', back: 'A system of interlinked web pages and online content accessed over the internet via a browser.' },
+      { mod: 'mod1', modLabel: 'Module 1: Networks, Binary & Packets', front: 'Binary Number System', back: 'Base-2 number system using only the digits 0 and 1 to represent all digital data.' },
+      { mod: 'mod1', modLabel: 'Module 1: Networks, Binary & Packets', front: 'Data Packet', back: 'A small piece of a larger message sent over a network, labeled with source/destination addresses and sequence numbers.' },
+      { mod: 'mod1', modLabel: 'Module 1: Networks, Binary & Packets', front: 'Routing', back: 'Determining the path packets take across network routers to travel from sender to destination.' },
+
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Brute Force Attack', back: 'Repeatedly trying many different password or PIN combinations until the correct one is found.' },
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Phishing vs. Smishing', back: 'Phishing is a deceptive scam typically delivered via email; Smishing is a phishing scam sent via SMS text message.' },
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Ransomware', back: 'Malicious software that locks or encrypts a victim’s files and demands payment to restore access.' },
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Trojan', back: 'Malicious software disguised as a legitimate, harmless program to trick users into installing it.' },
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Keylogging', back: 'Malware or hardware that secretly records the keys typed on a keyboard to steal passwords or private messages.' },
+      { mod: 'mod2', modLabel: 'Module 2: Cybersecurity & Safety', front: 'Adware & Bad Bots', back: 'Adware displays unwanted/deceptive ads; Bad Bots are automated programs that repeatedly perform harmful or unwanted online tasks.' },
+
+      { mod: 'mod3', modLabel: 'Module 3: Networks, Cables & IoT', front: 'PAN (Personal Area Network)', back: 'Covers a very small area around one person (e.g., Bluetooth headphones connected to a phone).' },
+      { mod: 'mod3', modLabel: 'Module 3: Networks, Cables & IoT', front: 'LAN (Local Area Network)', back: 'Covers a single building, home, or school campus (e.g., home Wi-Fi or school computer lab).' },
+      { mod: 'mod3', modLabel: 'Module 3: Networks, Cables & IoT', front: 'WAN (Wide Area Network)', back: 'Covers a large geographical area across cities, countries, or the globe (e.g., the Internet).' },
+      { mod: 'mod3', modLabel: 'Module 3: Networks, Cables & IoT', front: 'Copper Wire vs. Fiber-Optic Cable', back: 'Copper wire carries information using electrical signals; Fiber-optic cable carries information using pulses of light.' },
+      { mod: 'mod3', modLabel: 'Module 3: Networks, Cables & IoT', front: 'Internet of Things (IoT)', back: 'Everyday physical objects (thermostats, watches, appliances) with sensors that connect to the internet to exchange data.' },
+
+      { mod: 'mod4', modLabel: 'Module 4: Privacy & PII', front: 'PII (Personally Identifiable Information)', back: 'Information that can identify, contact, or locate a specific person either alone or when combined with other details.' },
+      { mod: 'mod4', modLabel: 'Module 4: Privacy & PII', front: 'Web Cookie', back: 'A small text file stored in your browser by a website to remember login sessions, preferences, or track activity.' },
+      { mod: 'mod4', modLabel: 'Module 4: Privacy & PII', front: 'Direct vs. Combined PII', back: 'Bank/School IDs and home addresses directly identify you; traits like age, birthday, or height can identify you when combined.' },
+
+      { mod: 'mod5', modLabel: 'Module 5: Digital Citizenship & Security', front: 'Digital Footprint', back: 'The permanent trail of data created by everything you post, search, like, or share online.' },
+      { mod: 'mod5', modLabel: 'Module 5: Digital Citizenship & Security', front: 'Copyright & Intellectual Property', back: 'Intellectual property refers to original creations of the mind; Copyright legally protects creators’ rights over their work.' },
+      { mod: 'mod5', modLabel: 'Module 5: Digital Citizenship & Security', front: 'Passphrase', back: 'A long password made of multiple random words—easy to remember yet extremely hard to crack.' },
+      { mod: 'mod5', modLabel: 'Module 5: Digital Citizenship & Security', front: 'Two-Factor Authentication (2FA)', back: 'Requiring two independent proofs of identity (e.g., password + one-time phone code) before granting account access.' },
+      { mod: 'mod5', modLabel: 'Module 5: Digital Citizenship & Security', front: 'Biometric Authentication', back: 'Using unique physical characteristics—such as a fingerprint, face scan, or iris scan—to verify identity.' }
+    ];
+
+    /**
+     * Default Student State Factory
+     */
+    function getDefaultState() {
+      return {
+        studentName: '',
+        studentLastInitial: '',
+        studentPeriod: '',
+        studentDate: new Date().toLocaleDateString('en-US'),
+        answers: {},          // key: field/question ID -> string
+        matches: {},          // key: m1..m10 -> selected cybersecurity term
+        networkChart: {
+          net_pan: { area: '', example: '' },
+          net_lan: { area: '', example: '' },
+          net_wan: { area: '', example: '' }
+        },
+        customNetworkRows: [], // array of { id, type, area, example }
+        connectionChart: {
+          conn_copper: '',
+          conn_fiber: ''
+        },
+        piiTable: {
+          pii_school_id: { rating: '', explanation: '' },
+          pii_bank: { rating: '', explanation: '' },
+          pii_address: { rating: '', explanation: '' },
+          pii_hair: { rating: '', explanation: '' },
+          pii_age: { rating: '', explanation: '' },
+          pii_birthday: { rating: '', explanation: '' },
+          pii_height: { rating: '', explanation: '' }
+        },
+        customNotes: {
+          mod1: [],
+          mod2: [],
+          mod3: [],
+          mod4: [],
+          mod5: []
+        },
+        checklistOverrides: {
+          mod1: false,
+          mod2: false,
+          mod3: false,
+          mod4: false,
+          mod5: false
+        },
+        confidence: {
+          mod1: 'review',
+          mod2: 'review',
+          mod3: 'review',
+          mod4: 'review',
+          mod5: 'review'
+        },
+        collapsedModules: {},
+        unitExtraNotes: ''
+      };
+    }
+
+    let appState = getDefaultState();
+    let currentFilter = 'all';
+    let hintsVisible = false;
+    let activeMatchInput = null;
+    let flashcardDeck = [];
+    let fcIndex = 0;
+
+    /**
+     * Load state from embedded JSON (if opened from downloaded copy) or localStorage
+     */
+    function loadState() {
+      // A downloaded standalone copy may contain embedded student work.
+      try {
+        const embeddedEl = document.getElementById('embedded-student-data');
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          const parsedEmbedded = JSON.parse(embeddedEl.textContent);
+          if (parsedEmbedded && typeof parsedEmbedded === 'object') {
+            appState = mergeWithDefaults(parsedEmbedded);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading embedded study guide state:', err);
+      }
+      appState = getDefaultState();
+    }
+
+    function getStudentStorageKey(student = currentStudent) {
+      if (!student) return null;
+      const safe = [student.firstName, student.lastInitial, student.classPeriod]
+        .map(value => String(value).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'))
+        .join('_');
+      return `${STORAGE_KEY}_${safe}`;
+    }
+
+    function readLocalStudentState(student) {
+      try {
+        const key = getStudentStorageKey(student);
+        const raw = key ? localStorage.getItem(key) : null;
+        return raw ? mergeWithDefaults(JSON.parse(raw)) : null;
+      } catch (err) {
+        console.warn('Could not read local student backup:', err);
+        return null;
+      }
+    }
+
+    function mergeWithDefaults(loaded) {
+      const def = getDefaultState();
+      return {
+        ...def,
+        ...loaded,
+        answers: { ...def.answers, ...(loaded.answers || {}) },
+        matches: { ...def.matches, ...(loaded.matches || {}) },
+        networkChart: { ...def.networkChart, ...(loaded.networkChart || {}) },
+        customNetworkRows: Array.isArray(loaded.customNetworkRows) ? loaded.customNetworkRows : [],
+        connectionChart: { ...def.connectionChart, ...(loaded.connectionChart || {}) },
+        piiTable: { ...def.piiTable, ...(loaded.piiTable || {}) },
+        customNotes: { ...def.customNotes, ...(loaded.customNotes || {}) },
+        checklistOverrides: { ...def.checklistOverrides, ...(loaded.checklistOverrides || {}) },
+        confidence: { ...def.confidence, ...(loaded.confidence || {}) },
+        collapsedModules: { ...def.collapsedModules, ...(loaded.collapsedModules || {}) }
+      };
+    }
+
+    /**
+     * Persist state to localStorage & update progress indicators
+     */
+    function saveState(silent = false) {
+      try {
+        const studentStorageKey = getStudentStorageKey();
+        if (studentStorageKey) localStorage.setItem(studentStorageKey, JSON.stringify(appState));
+        updateProgressMetrics();
+        syncPrintMirrors();
+        if (!silent && currentStudent && typeof queueCloudSync === 'function') queueCloudSync();
+
+        if (!silent) {
+          const statusEl = document.getElementById('autosave-badge');
+          if (statusEl) {
+            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Saved just now';
+          }
+        }
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+      }
+    }
+
+    /**
+     * HTML Escaping Helper
+     */
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Render all 5 Modules into #modules-container
+     */
+    function renderAllModules() {
+      const container = document.getElementById('modules-container');
+      container.innerHTML = '';
+
+      MODULES_DATA.forEach((mod) => {
+        const isCollapsed = !!appState.collapsedModules[mod.id];
+        const section = document.createElement('section');
+        section.id = `section-${mod.id}`;
+        section.className = 'module-section bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden';
+
+        // Confidence Rating Pills
+        const confOptions = [
+          { key: 'review', label: 'Need Review', activeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/50' },
+          { key: 'progress', label: 'Getting There', activeClass: 'bg-lime-400/25 text-lime-200 border-lime-400/50' },
+          { key: 'ready', label: 'Test Ready', activeClass: 'bg-emerald-400/25 text-emerald-100 border-emerald-300/50' }
+        ];
+        const currentConf = appState.confidence[mod.id] || 'review';
+        const confButtonsHTML = confOptions.map((opt) => {
+          const active = currentConf === opt.key;
+          return `
+            <button
+              type="button"
+              onclick="setModuleConfidence('${mod.id}', '${opt.key}')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ${
+                active
+                  ? opt.activeClass
+                  : 'bg-white/5 text-emerald-100/80 border-white/15 hover:bg-white/15'
+              }"
+            >
+              ${opt.label}
+            </button>
+          `;
+        }).join('');
+
+        // Subsections HTML
+        const subsectionsHTML = mod.subsections.map((sub) => renderSubsection(mod, sub)).join('');
+
+        // Student Custom Notes / Extra Questions for this module
+        const customItems = appState.customNotes[mod.id] || [];
+        const customItemsHTML = customItems.map((cItem) => `
+          <div class="question-card p-4 rounded-xl bg-lime-50/50 border border-emerald-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-lime-200 text-forest-900 text-[10px] font-extrabold uppercase tracking-wider">
+                Custom Student Note / Extra Question
+              </span>
+              <button
+                type="button"
+                onclick="removeCustomNote('${mod.id}', '${cItem.id}')"
+                class="remove-custom-btn text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
+              >
+                Remove
+              </button>
+            </div>
+            <input
+              type="text"
+              value="${escapeHTML(cItem.title)}"
+              placeholder="Enter custom question, key term, or note topic..."
+              oninput="updateCustomNote('${mod.id}', '${cItem.id}', 'title', this.value)"
+              class="study-input w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-sm text-forest-950"
+            />
+            <textarea
+              id="custom-body-${cItem.id}"
+              rows="2"
+              placeholder="Write your notes, definition, or explanation..."
+              oninput="updateCustomNote('${mod.id}', '${cItem.id}', 'body', this.value)"
+              class="study-textarea w-full p-2.5 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+            >${escapeHTML(cItem.body)}</textarea>
+            <div class="print-mirror hidden" data-mirror-for="custom-body-${cItem.id}">${escapeHTML(cItem.body)}</div>
+          </div>
+        `).join('');
+
+        section.innerHTML = `
+          <!-- Module Header -->
+          <div class="bg-forest-900 text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <button
+                type="button"
+                onclick="toggleModuleCollapse('${mod.id}')"
+                class="mt-0.5 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer no-print"
+                title="Expand or Collapse Module"
+                aria-label="Toggle ${escapeHTML(mod.title)}"
+              >
+                <svg class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Unit ${mod.number} of 5</span>
+                  <span id="mod-progress-${mod.id}" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-emerald-100 no-print">0 / 0 Done</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${escapeHTML(mod.title)}</h2>
+                <p class="text-xs text-emerald-100/80 mt-0.5">${escapeHTML(mod.subtitle)}</p>
+              </div>
+            </div>
+
+            <!-- Self-Confidence Rating Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 self-start lg:self-center no-print">
+              <span class="text-[11px] font-semibold text-emerald-200/80 mr-1">Confidence:</span>
+              ${confButtonsHTML}
+            </div>
+          </div>
+
+          <!-- Module Body -->
+          <div class="module-body p-5 sm:p-6 space-y-6 ${isCollapsed ? 'hidden' : ''}">
+            ${subsectionsHTML}
+
+            <!-- Custom Student Notes Section -->
+            <div class="pt-3 border-t border-emerald-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-forest-800">Personal Study Notes & Extra Questions</span>
+                <button
+                  type="button"
+                  onclick="addCustomNote('${mod.id}')"
+                  class="add-custom-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-950 border border-lime-400 text-xs font-bold transition cursor-pointer"
+                >
+                  <span>+ Add Custom Note / Extra Question</span>
+                </button>
+              </div>
+              <div class="space-y-3">
+                ${customItemsHTML}
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(section);
+      });
+
+      // Populate student header inputs & unit extra notes
+      document.getElementById('student-name').value = appState.studentName || '';
+      document.getElementById('student-last-initial').value = appState.studentLastInitial || '';
+      document.getElementById('student-period').value = appState.studentPeriod || '';
+      document.getElementById('student-name').readOnly = !!currentStudent;
+      document.getElementById('student-last-initial').readOnly = !!currentStudent;
+      document.getElementById('student-period').readOnly = !!currentStudent;
+      document.getElementById('student-date').value = appState.studentDate || '';
+      document.getElementById('unit-extra-notes').value = appState.unitExtraNotes || '';
+
+      renderMasteryGrid();
+      setModuleFilter(currentFilter);
+      updateHintsVisibility();
+      updateProgressMetrics();
+      syncPrintMirrors();
+    }
+
+    /**
+     * Render Module 1–5 Completion Checklist inside Student Info Card
+     */
+    function renderModuleChecklist(completionMap) {
+      const grid = document.getElementById('module-checklist-grid');
+      if (!grid) return;
+
+      grid.innerHTML = MODULES_DATA.map((mod) => {
+        const autoDone = completionMap && completionMap[mod.id];
+        const isChecked = autoDone || !!appState.checklistOverrides[mod.id];
+
+        return `
+          <button
+            type="button"
+            onclick="toggleChecklistItem('${mod.id}')"
+            class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              isChecked
+                ? 'bg-emerald-100/80 border-brand-600 text-forest-950 font-bold'
+                : 'bg-emerald-50/30 border-emerald-200 text-slate-700 hover:bg-emerald-50 font-medium'
+            }"
+          >
+            <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+              isChecked ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-emerald-400'
+            }">
+              ${isChecked ? '?' : ''}
+            </span>
+            <span class="text-xs leading-tight">${escapeHTML(mod.shortTitle)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleChecklistItem(modId) {
+      appState.checklistOverrides[modId] = !appState.checklistOverrides[modId];
+      saveState();
+    }
+
+    /**
+     * Render Module Mastery Confidence Selector in Unit Summary
+     */
+    function renderMasteryGrid() {
+      const grid = document.getElementById('mastery-grid');
+      if (!grid) return;
+
+      const levels = [
+        { key: 'review', label: 'Need Review', style: 'bg-slate-100 text-slate-700 border-slate-300' },
+        { key: 'progress', label: 'Getting There', style: 'bg-lime-100 text-forest-900 border-lime-400' },
+        { key: 'ready', label: 'Test Ready!', style: 'bg-emerald-200 text-forest-950 border-brand-600' }
+      ];
+
+      grid.innerHTML = MODULES_DATA.map((mod) => {
+        const current = appState.confidence[mod.id] || 'review';
+        const buttons = levels.map((lvl) => {
+          const isSelected = current === lvl.key;
+          return `
+            <button
+              type="button"
+              onclick="setModuleConfidence('${mod.id}', '${lvl.key}')"
+              class="w-full py-1 px-2 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
+                isSelected ? lvl.style + ' ring-2 ring-brand-500/40' : 'bg-white text-slate-500 border-emerald-200 hover:bg-emerald-50/50'
+              }"
+            >
+              ${lvl.label}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between gap-2">
+            <div class="text-xs font-bold text-forest-950">${escapeHTML(mod.title)}</div>
+            <div class="flex flex-col gap-1">${buttons}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Render each subsection type (standard questions, matching table, network chart, connection chart, PII table)
+     */
+    function renderSubsection(mod, sub) {
+      if (sub.type === 'questions') {
+        const itemsHTML = sub.items.map((item) => renderQuestionItem(item)).join('');
+        return `
+          <div class="space-y-3.5">
+            <h3 class="text-base font-extrabold text-forest-950 border-b border-emerald-200 pb-1.5">${escapeHTML(sub.heading)}</h3>
+            <div class="space-y-3.5">
+              ${itemsHTML}
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub.type === 'matching') {
+        const chipsHTML = sub.wordBank.map((word) => `
+          <button
+            type="button"
+            onclick="insertMatchWord('${escapeHTML(word)}')"
+            class="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            title="Click to insert '${escapeHTML(word)}' into the selected row"
+          >
+            ${escapeHTML(word)}
+          </button>
+        `).join('');
+
+        const rowsHTML = sub.rows.map((row) => {
+          const val = appState.matches[row.id] || '';
+          const optionsHTML = `<option value="">-- Select or type term --</option>` +
+            sub.wordBank.map((w) => `<option value="${escapeHTML(w)}" ${val === w ? 'selected' : ''}>${escapeHTML(w)}</option>`).join('');
+
+          return `
+            <tr id="match-row-${row.id}" class="border-b border-emerald-100 hover:bg-emerald-50/40 transition">
+              <td class="p-3 sm:p-3.5 text-sm text-slate-800 w-full md:w-3/5 block md:table-cell">
+                <span class="font-bold text-forest-950 mr-1">${row.num}.</span>
+                <span>${escapeHTML(row.desc)}</span>
+                <div class="study-hint-box hidden mt-1.5 text-xs text-forest-950 bg-lime-50 border border-lime-300 rounded-md px-2.5 py-1">
+                  <strong>Answer:</strong> ${escapeHTML(row.answer)}
+                </div>
+              </td>
+              <td class="p-3 sm:p-3.5 w-full md:w-2/5 block md:table-cell">
+                <div class="flex items-center gap-2">
+                  <select
+                    id="match-select-${row.id}"
+                    onfocus="activeMatchInput = this"
+                    onchange="handleMatchChange('${row.id}', this.value)"
+                    aria-label="Cybersecurity term for description ${row.num}"
+                    class="study-input w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 text-sm font-semibold text-forest-950"
+                  >
+                    ${optionsHTML}
+                  </select>
+                  <span id="match-status-${row.id}" class="text-xs font-extrabold shrink-0"></span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-1.5">
+              <h3 class="text-base font-extrabold text-forest-950">${escapeHTML(sub.heading)}</h3>
+              <button
+                type="button"
+                onclick="checkCybersecurityMatches()"
+                class="check-matches-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                <span>Check Matches</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">${escapeHTML(sub.instructions)}</p>
+
+            <!-- Word Bank -->
+            <div class="bg-brand-50 border border-brand-500/30 rounded-xl p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-forest-950">Word Bank</span>
+                <span class="word-bank-tip text-[11px] text-forest-700">Click any dropdown row, then click a Word Bank chip to fill it</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${chipsHTML}
+              </div>
+            </div>
+
+            <!-- Matching Table -->
+            <div class="overflow-x-auto rounded-xl border border-emerald-200">
+              <table class="w-full text-left border-collapse">
+                <thead class="hidden md:table-header-group bg-emerald-100/70 border-b border-emerald-200 text-xs font-bold uppercase tracking-wider text-forest-900">
+                  <tr>
+                    <th class="p-3.5 w-3/5">Description</th>
+                    <th class="p-3.5 w-2/5">Cybersecurity Term</th>
+                  </tr>
+                </thead>
+                <tbody class="block md:table-row-group">
+                  ${rowsHTML}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub.type === 'network-chart') {
+        const builtInRows = sub.rows.map((r) => {
+          const data = appState.networkChart[r.id] || { area: '', example: '' };
+          return `
+            <tr class="border-b border-emerald-100 align-top">
+              <td class="p-3.5 bg-emerald-50/50 w-full md:w-1/5 block md:table-cell">
+                <div class="font-extrabold text-forest-950 text-sm">${escapeHTML(r.label)}</div>
+                <div class="text-xs text-forest-700">${escapeHTML(r.sublabel)}</div>
+              </td>
+              <td class="p-3.5 w-full md:w-2/5 block md:table-cell">
+                <label class="block md:hidden text-[11px] font-bold uppercase text-forest-700 mb-1">What Area Does It Cover?</label>
+                <textarea
+                  id="${r.id}_area"
+                  rows="2"
+                  placeholder="Describe coverage area..."
+                  oninput="handleNetworkChartInput('${r.id}', 'area', this.value)"
+                  class="study-textarea w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/30 text-sm text-forest-950"
+                >${escapeHTML(data.area)}</textarea>
+                <div class="print-mirror hidden" data-mirror-for="${r.id}_area">${escapeHTML(data.area)}</div>
+                <div class="study-hint-box hidden mt-1.5 text-xs text-forest-950 bg-lime-50 border border-lime-300 rounded-md px-2.5 py-1">
+                  <strong>Hint:</strong> ${escapeHTML(r.hintArea)}
+                </div>
+              </td>
+              <td class="p-3.5 w-full md:w-2/5 block md:table-cell">
+                <label class="block md:hidden text-[11px] font-bold uppercase text-forest-700 mb-1">Example</label>
+                <textarea
+                  id="${r.id}_example"
+                  rows="2"
+                  placeholder="Give a real-world example..."
+                  oninput="handleNetworkChartInput('${r.id}', 'example', this.value)"
+                  class="study-textarea w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/30 text-sm text-forest-950"
+                >${escapeHTML(data.example)}</textarea>
+                <div class="print-mirror hidden" data-mirror-for="${r.id}_example">${escapeHTML(data.example)}</div>
+                <div class="study-hint-box hidden mt-1.5 text-xs text-forest-950 bg-lime-50 border border-lime-300 rounded-md px-2.5 py-1">
+                  <strong>Example:</strong> ${escapeHTML(r.hintExample)}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const customRows = (appState.customNetworkRows || []).map((cr) => `
+          <tr class="border-b border-emerald-200 bg-lime-50/40 align-top">
+            <td class="p-3.5 w-full md:w-1/5 block md:table-cell">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold uppercase text-forest-800 bg-lime-200 px-2 py-0.5 rounded-full">Custom</span>
+                <button type="button" onclick="removeCustomNetworkRow('${cr.id}')" class="remove-custom-btn text-xs text-rose-600 font-semibold cursor-pointer">Remove</button>
+              </div>
+              <input
+                type="text"
+                value="${escapeHTML(cr.type)}"
+                placeholder="e.g., MAN / WLAN"
+                oninput="updateCustomNetworkRow('${cr.id}', 'type', this.value)"
+                class="study-input w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-sm text-forest-950"
+              />
+            </td>
+            <td class="p-3.5 w-full md:w-2/5 block md:table-cell">
+              <textarea
+                id="cnet-area-${cr.id}"
+                rows="2"
+                placeholder="Area covered..."
+                oninput="updateCustomNetworkRow('${cr.id}', 'area', this.value)"
+                class="study-textarea w-full p-2.5 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+              >${escapeHTML(cr.area)}</textarea>
+              <div class="print-mirror hidden" data-mirror-for="cnet-area-${cr.id}">${escapeHTML(cr.area)}</div>
+            </td>
+            <td class="p-3.5 w-full md:w-2/5 block md:table-cell">
+              <textarea
+                id="cnet-ex-${cr.id}"
+                rows="2"
+                placeholder="Example..."
+                oninput="updateCustomNetworkRow('${cr.id}', 'example', this.value)"
+                class="study-textarea w-full p-2.5 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+              >${escapeHTML(cr.example)}</textarea>
+              <div class="print-mirror hidden" data-mirror-for="cnet-ex-${cr.id}">${escapeHTML(cr.example)}</div>
+            </td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-1.5">
+              <h3 class="text-base font-extrabold text-forest-950">${escapeHTML(sub.heading)}</h3>
+              <button
+                type="button"
+                onclick="addCustomNetworkRow()"
+                class="add-custom-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-950 border border-lime-400 text-xs font-bold transition cursor-pointer"
+              >
+                <span>+ Add Custom Network Row</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-emerald-200">
+              <table class="w-full text-left border-collapse">
+                <thead class="hidden md:table-header-group bg-emerald-100/70 border-b border-emerald-200 text-xs font-bold uppercase tracking-wider text-forest-900">
+                  <tr>
+                    <th class="p-3.5 w-1/5">Network Type</th>
+                    <th class="p-3.5 w-2/5">What Area Does It Cover?</th>
+                    <th class="p-3.5 w-2/5">Example</th>
+                  </tr>
+                </thead>
+                <tbody class="block md:table-row-group">
+                  ${builtInRows}
+                  ${customRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub.type === 'connection-chart') {
+        const rowsHTML = sub.rows.map((r) => {
+          const val = appState.connectionChart[r.id] || '';
+          return `
+            <tr class="border-b border-emerald-100 align-top">
+              <td class="p-3.5 font-bold text-forest-950 text-sm bg-emerald-50/50 w-full md:w-1/3 block md:table-cell">
+                ${escapeHTML(r.label)}
+              </td>
+              <td class="p-3.5 w-full md:w-2/3 block md:table-cell">
+                <input
+                  type="text"
+                  value="${escapeHTML(val)}"
+                  placeholder="Type what kind of signal carries the information..."
+                  oninput="handleConnectionChartInput('${r.id}', this.value)"
+                  class="study-input w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/30 text-sm text-forest-950 ${val.trim() ? 'filled' : ''}"
+                />
+                <div class="study-hint-box hidden mt-1.5 text-xs text-forest-950 bg-lime-50 border border-lime-300 rounded-md px-2.5 py-1">
+                  <strong>Answer:</strong> ${escapeHTML(r.hintSignal)}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-forest-950 border-b border-emerald-200 pb-1.5">${escapeHTML(sub.heading)}</h3>
+            <div class="overflow-x-auto rounded-xl border border-emerald-200">
+              <table class="w-full text-left border-collapse">
+                <thead class="hidden md:table-header-group bg-emerald-100/70 border-b border-emerald-200 text-xs font-bold uppercase tracking-wider text-forest-900">
+                  <tr>
+                    <th class="p-3.5 w-1/3">Connection Type</th>
+                    <th class="p-3.5 w-2/3">What Signal Carries the Information?</th>
+                  </tr>
+                </thead>
+                <tbody class="block md:table-row-group">
+                  ${rowsHTML}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub.type === 'pii-table') {
+        const pillChoices = [
+          { key: 'Yes - Direct PII', style: 'bg-rose-100 text-rose-900 border-rose-300' },
+          { key: 'Depends / Combined', style: 'bg-amber-100 text-amber-900 border-amber-300' },
+          { key: 'No', style: 'bg-emerald-100 text-emerald-950 border-brand-600' }
+        ];
+
+        const rowsHTML = sub.rows.map((r) => {
+          const entry = appState.piiTable[r.id] || { rating: '', explanation: '' };
+          const pillsHTML = pillChoices.map((p) => {
+            const selected = entry.rating === p.key;
+            return `
+              <button
+                type="button"
+                onclick="handlePIIRating('${r.id}', '${p.key}')"
+                class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                  selected
+                    ? p.style + ' ring-2 ring-brand-500/40'
+                    : 'bg-white text-slate-600 border-emerald-200 hover:bg-emerald-50'
+                }"
+              >
+                ${p.key}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <tr class="border-b border-emerald-100 align-top">
+              <td class="p-3.5 font-bold text-forest-950 text-sm bg-emerald-50/50 w-full md:w-1/4 block md:table-cell">
+                ${escapeHTML(r.label)}
+              </td>
+              <td class="p-3.5 w-full md:w-3/4 block md:table-cell space-y-2">
+                <div class="pii-pill-group flex flex-wrap items-center gap-1.5">
+                  ${pillsHTML}
+                </div>
+                <div class="print-pii-badge hidden">
+                  Classification: ${escapeHTML(entry.rating || 'Not selected')}
+                </div>
+                <textarea
+                  id="${r.id}_exp"
+                  rows="2"
+                  placeholder="Explain whether it could identify someone directly or when combined with other details..."
+                  oninput="handlePIIExplanation('${r.id}', this.value)"
+                  class="study-textarea w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/30 text-sm text-forest-950"
+                >${escapeHTML(entry.explanation)}</textarea>
+                <div class="print-mirror hidden" data-mirror-for="${r.id}_exp">${escapeHTML(entry.explanation)}</div>
+                <div class="study-hint-box hidden text-xs text-forest-950 bg-lime-50 border border-lime-300 rounded-md px-2.5 py-1">
+                  <strong>Study Guide Hint:</strong> ${escapeHTML(r.hint)}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-forest-950 border-b border-emerald-200 pb-1.5">${escapeHTML(sub.heading)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700">${escapeHTML(sub.instructions)}</p>
+            <div class="overflow-x-auto rounded-xl border border-emerald-200">
+              <table class="w-full text-left border-collapse">
+                <thead class="hidden md:table-header-group bg-emerald-100/70 border-b border-emerald-200 text-xs font-bold uppercase tracking-wider text-forest-900">
+                  <tr>
+                    <th class="p-3.5 w-1/4">Type of Information</th>
+                    <th class="p-3.5 w-3/4">Could It Be PII? Explain Your Thinking</th>
+                  </tr>
+                </thead>
+                <tbody class="block md:table-row-group">
+                  ${rowsHTML}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    /**
+     * Render a single question card (supports text, textarea, multi-labeled, or bullet-list)
+     */
+    function renderQuestionItem(item) {
+      let inputBlockHTML = '';
+
+      if (item.inputType === 'text') {
+        const val = appState.answers[item.id] || '';
+        inputBlockHTML = `
+          <input
+            type="text"
+            id="${item.id}"
+            value="${escapeHTML(val)}"
+            placeholder="Write your answer in your own words..."
+            oninput="handleAnswerInput('${item.id}', this.value, this)"
+            class="study-input w-full px-3.5 py-2 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950 ${val.trim() ? 'filled' : ''}"
+          />
+        `;
+      } else if (item.inputType === 'textarea') {
+        const val = appState.answers[item.id] || '';
+        inputBlockHTML = `
+          <textarea
+            id="${item.id}"
+            rows="2"
+            placeholder="Write your answer in your own words..."
+            oninput="handleAnswerInput('${item.id}', this.value, this)"
+            class="study-textarea w-full p-3 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+          >${escapeHTML(val)}</textarea>
+          <div class="print-mirror hidden" data-mirror-for="${item.id}">${escapeHTML(val)}</div>
+        `;
+      } else if (item.inputType === 'multi-labeled') {
+        inputBlockHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${item.fields.map((f) => {
+              const val = appState.answers[f.key] || '';
+              return `
+                <div class="bg-white p-3 rounded-lg border border-emerald-200">
+                  <label for="${f.key}" class="block text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-1">${escapeHTML(f.label)}</label>
+                  <textarea
+                    id="${f.key}"
+                    rows="2"
+                    placeholder="Type response..."
+                    oninput="handleAnswerInput('${f.key}', this.value, this)"
+                    class="study-textarea w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/30 text-sm text-forest-950"
+                  >${escapeHTML(val)}</textarea>
+                  <div class="print-mirror hidden" data-mirror-for="${f.key}">${escapeHTML(val)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (item.inputType === 'bullet-list') {
+        inputBlockHTML = `
+          <div class="space-y-2">
+            ${item.fields.map((f, idx) => {
+              const val = appState.answers[f.key] || '';
+              return `
+                <div class="flex items-center gap-2.5">
+                  <span class="text-brand-600 font-extrabold text-base select-none">${escapeHTML(f.label)}</span>
+                  <input
+                    type="text"
+                    id="${f.key}"
+                    value="${escapeHTML(val)}"
+                    placeholder="Item ${idx + 1}..."
+                    oninput="handleAnswerInput('${f.key}', this.value, this)"
+                    class="study-input flex-1 px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950 ${val.trim() ? 'filled' : ''}"
+                  />
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="question-card bg-emerald-50/40 rounded-xl border border-emerald-200 p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <label for="${item.id || (item.fields && item.fields[0].key)}" class="font-bold text-forest-950 text-sm sm:text-[15px] leading-snug">
+              <span class="inline-block px-2 py-0.5 mr-1.5 rounded-md bg-forest-900 text-white text-xs font-extrabold">${item.num}</span>
+              ${escapeHTML(item.prompt)}
+            </label>
+          </div>
+          ${inputBlockHTML}
+          <div class="study-hint-box hidden p-2.5 rounded-lg bg-lime-50 border border-lime-300 text-xs text-forest-950">
+            <strong class="font-bold">Study Hint / Key Idea:</strong> ${escapeHTML(item.hint)}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Input Event Handlers
+     */
+    function handleAnswerInput(key, value, el) {
+      appState.answers[key] = value;
+      if (el && el.tagName === 'INPUT') {
+        el.classList.toggle('filled', value.trim().length > 0);
+      }
+      saveState();
+    }
+
+    function handleMatchChange(rowId, value) {
+      appState.matches[rowId] = value;
+      const statusEl = document.getElementById(`match-status-${rowId}`);
+      if (statusEl) statusEl.textContent = '';
+      saveState();
+    }
+
+    function insertMatchWord(word) {
+      let target = activeMatchInput;
+      if (!target || !document.body.contains(target)) {
+        const selects = Array.from(document.querySelectorAll('select[id^="match-select-"]'));
+        target = selects.find((s) => !s.value) || selects[0];
+      }
+      if (target) {
+        target.value = word;
+        target.focus();
+        const rowId = target.id.replace('match-select-', '');
+        handleMatchChange(rowId, word);
+        showToast(`Selected "${word}"`);
+      }
+    }
+
+    function checkCybersecurityMatches() {
+      const matchingSub = MODULES_DATA[1].subsections[0];
+      let correctCount = 0;
+
+      matchingSub.rows.forEach((row) => {
+        const currentVal = (appState.matches[row.id] || '').trim().toLowerCase();
+        const statusEl = document.getElementById(`match-status-${row.id}`);
+        if (!statusEl) return;
+
+        if (!currentVal) {
+          statusEl.textContent = 'Blank';
+          statusEl.className = 'text-xs font-bold text-slate-400 shrink-0';
+        } else if (currentVal === row.answer.toLowerCase()) {
+          correctCount++;
+          statusEl.textContent = '? Correct';
+          statusEl.className = 'text-xs font-extrabold text-brand-700 shrink-0';
+        } else {
+          statusEl.textContent = '? Try Again';
+          statusEl.className = 'text-xs font-extrabold text-rose-600 shrink-0';
+        }
+      });
+
+      showToast(`Matching Check: ${correctCount} of ${matchingSub.rows.length} correct!`);
+    }
+
+    function handleNetworkChartInput(rowId, field, value) {
+      if (!appState.networkChart[rowId]) {
+        appState.networkChart[rowId] = { area: '', example: '' };
+      }
+      appState.networkChart[rowId][field] = value;
+      saveState();
+    }
+
+    function addCustomNetworkRow() {
+      appState.customNetworkRows.push({
+        id: 'cnet_' + Date.now(),
+        type: '',
+        area: '',
+        example: ''
+      });
+      saveState();
+      renderAllModules();
+      showToast('Added custom network row');
+    }
+
+    function updateCustomNetworkRow(id, field, value) {
+      const row = appState.customNetworkRows.find((r) => r.id === id);
+      if (row) {
+        row[field] = value;
+        saveState();
+      }
+    }
+
+    function removeCustomNetworkRow(id) {
+      appState.customNetworkRows = appState.customNetworkRows.filter((r) => r.id !== id);
+      saveState();
+      renderAllModules();
+      showToast('Removed custom network row');
+    }
+
+    function handleConnectionChartInput(rowId, value) {
+      appState.connectionChart[rowId] = value;
+      saveState();
+    }
+
+    function handlePIIRating(rowId, rating) {
+      if (!appState.piiTable[rowId]) {
+        appState.piiTable[rowId] = { rating: '', explanation: '' };
+      }
+      appState.piiTable[rowId].rating = rating;
+      saveState();
+      renderAllModules();
+    }
+
+    function handlePIIExplanation(rowId, explanation) {
+      if (!appState.piiTable[rowId]) {
+        appState.piiTable[rowId] = { rating: '', explanation: '' };
+      }
+      appState.piiTable[rowId].explanation = explanation;
+      saveState();
+    }
+
+    function setModuleConfidence(modId, level) {
+      appState.confidence[modId] = level;
+      saveState();
+      renderAllModules();
+    }
+
+    function toggleModuleCollapse(modId) {
+      appState.collapsedModules[modId] = !appState.collapsedModules[modId];
+      saveState();
+      renderAllModules();
+    }
+
+    function expandCollapseAll(expand) {
+      MODULES_DATA.forEach((m) => {
+        appState.collapsedModules[m.id] = !expand;
+      });
+      saveState();
+      renderAllModules();
+    }
+
+    function setModuleFilter(filterKey) {
+      currentFilter = filterKey;
+
+      document.querySelectorAll('.mod-tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-filter') === filterKey;
+        if (isCurrent) {
+          btn.className = 'mod-tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-forest-900 text-white shadow-sm transition cursor-pointer';
+        } else {
+          btn.className = 'mod-tab-btn px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer';
+        }
+      });
+
+      MODULES_DATA.forEach((mod) => {
+        const el = document.getElementById(`section-${mod.id}`);
+        if (el) {
+          if (filterKey === 'all' || filterKey === mod.id) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    /**
+     * Add / Update / Remove Custom Student Notes per Module
+     */
+    function addCustomNote(modId) {
+      if (!appState.customNotes[modId]) {
+        appState.customNotes[modId] = [];
+      }
+      appState.customNotes[modId].push({
+        id: 'cnote_' + Date.now(),
+        title: '',
+        body: ''
+      });
+      saveState();
+      renderAllModules();
+      showToast('Added custom note / extra question');
+    }
+
+    function updateCustomNote(modId, noteId, field, value) {
+      const list = appState.customNotes[modId] || [];
+      const item = list.find((n) => n.id === noteId);
+      if (item) {
+        item[field] = value;
+        saveState();
+      }
+    }
+
+    function removeCustomNote(modId, noteId) {
+      appState.customNotes[modId] = (appState.customNotes[modId] || []).filter((n) => n.id !== noteId);
+      saveState();
+      renderAllModules();
+      showToast('Removed custom note');
+    }
+
+    /**
+     * Toggle Study Hints globally
+     */
+    function toggleAllHints() {
+      hintsVisible = !hintsVisible;
+      updateHintsVisibility();
+      showToast(hintsVisible ? 'Study hints shown' : 'Study hints hidden');
+    }
+
+    function updateHintsVisibility() {
+      document.querySelectorAll('.study-hint-box').forEach((box) => {
+        box.classList.toggle('hidden', !hintsVisible);
+      });
+      const label = document.getElementById('toggle-hints-label');
+      if (label) {
+        label.textContent = hintsVisible ? 'Hide Study Hints' : 'Toggle Study Hints';
+      }
+    }
+
+    /**
+     * Calculate Progress across all modules, table cells, and custom notes
+     */
+    function updateProgressMetrics() {
+      let grandTotal = 0;
+      let grandDone = 0;
+      const completionMap = {};
+
+      MODULES_DATA.forEach((mod) => {
+        let modTotal = 0;
+        let modDone = 0;
+
+        mod.subsections.forEach((sub) => {
+          if (sub.type === 'questions') {
+            sub.items.forEach((item) => {
+              if (item.inputType === 'text' || item.inputType === 'textarea') {
+                modTotal++;
+                if ((appState.answers[item.id] || '').trim()) modDone++;
+              } else if (item.fields) {
+                item.fields.forEach((f) => {
+                  modTotal++;
+                  if ((appState.answers[f.key] || '').trim()) modDone++;
+                });
+              }
+            });
+          } else if (sub.type === 'matching') {
+            sub.rows.forEach((r) => {
+              modTotal++;
+              if ((appState.matches[r.id] || '').trim()) modDone++;
+            });
+          } else if (sub.type === 'network-chart') {
+            sub.rows.forEach((r) => {
+              modTotal += 2;
+              const entry = appState.networkChart[r.id] || {};
+              if ((entry.area || '').trim()) modDone++;
+              if ((entry.example || '').trim()) modDone++;
+            });
+          } else if (sub.type === 'connection-chart') {
+            sub.rows.forEach((r) => {
+              modTotal++;
+              if ((appState.connectionChart[r.id] || '').trim()) modDone++;
+            });
+          } else if (sub.type === 'pii-table') {
+            sub.rows.forEach((r) => {
+              modTotal++;
+              const entry = appState.piiTable[r.id] || {};
+              if ((entry.rating || '').trim() || (entry.explanation || '').trim()) modDone++;
+            });
+          }
+        });
+
+        // Count completed custom notes
+        const customs = appState.customNotes[mod.id] || [];
+        customs.forEach((c) => {
+          if ((c.title || '').trim() || (c.body || '').trim()) {
+            modTotal++;
+            modDone++;
+          }
+        });
+
+        grandTotal += modTotal;
+        grandDone += modDone;
+        completionMap[mod.id] = modTotal > 0 && modDone === modTotal;
+
+        const modBadge = document.getElementById(`mod-progress-${mod.id}`);
+        if (modBadge) {
+          modBadge.textContent = `${modDone} / ${modTotal} Done`;
+          if (modTotal > 0 && modDone === modTotal) {
+            modBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/50 text-[11px] font-bold no-print';
+          } else {
+            modBadge.className = 'px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-emerald-100 no-print';
+          }
+        }
+      });
+
+      renderModuleChecklist(completionMap);
+
+      const pct = grandTotal > 0 ? Math.round((grandDone / grandTotal) * 100) : 0;
+      const bar = document.getElementById('overall-progress-bar');
+      const pctEl = document.getElementById('overall-percent');
+      const countEl = document.getElementById('overall-progress-count');
+
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (countEl) countEl.textContent = `${grandDone} of ${grandTotal} items completed`;
+    }
+
+    /**
+     * Sync print-mirror blocks so multi-line textareas print cleanly without clipping
+     */
+    function syncPrintMirrors() {
+      document.querySelectorAll('.print-mirror').forEach((mirror) => {
+        const targetId = mirror.getAttribute('data-mirror-for');
+        const source = document.getElementById(targetId);
+        if (source) {
+          mirror.textContent = source.value || ' ';
+        }
+      });
+    }
+
+    /**
+     * Print / Save PDF
+     */
+    function prepareAndPrint() {
+      syncPrintMirrors();
+      window.print();
+    }
+
+    /**
+     * Download Standalone HTML Copy with all student work embedded inside
+     */
+    function downloadStudentCopy() {
+      syncPrintMirrors();
+      const clonedDoc = document.documentElement.cloneNode(true);
+
+      const embeddedScript = clonedDoc.querySelector('#embedded-student-data');
+      if (embeddedScript) {
+        embeddedScript.textContent = JSON.stringify(appState);
+      }
+
+      // Bake text input values into HTML attributes for clean static inspection
+      clonedDoc.querySelectorAll('input[type="text"]').forEach((inp) => {
+        inp.setAttribute('value', inp.value || '');
+      });
+
+      const htmlString = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const safeStudentName = (appState.studentName || 'Student')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${safeStudentName}_CS2_S1_Study_Guide.html`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Downloaded your personal HTML study guide copy!');
+    }
+
+    /**
+     * Export / Import JSON Backup
+     */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const safeName = (appState.studentName || 'Student').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}_CS2_S1_Backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file exported!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            appState = mergeWithDefaults(imported);
+            if (currentStudent) {
+              appState.studentName = currentStudent.firstName;
+              appState.studentLastInitial = currentStudent.lastInitial;
+              appState.studentPeriod = currentStudent.classPeriod;
+            }
+            saveState();
+            renderAllModules();
+            showToast('Study guide backup restored!');
+          }
+        } catch (err) {
+          showToast('Invalid backup file.', true);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Reset Modal Handlers
+     */
+    function requestReset() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      const studentStorageKey = getStudentStorageKey();
+      if (studentStorageKey) localStorage.removeItem(studentStorageKey);
+      appState = getDefaultState();
+      if (currentStudent) {
+        appState.studentName = currentStudent.firstName;
+        appState.studentLastInitial = currentStudent.lastInitial;
+        appState.studentPeriod = currentStudent.classPeriod;
+      }
+      saveState();
+      renderAllModules();
+      closeConfirmModal();
+      showToast('All study guide responses have been reset.');
+    }
+
+    /**
+     * Interactive Flashcard Modal Logic
+     */
+    function buildFlashcardDeck(topicFilter = 'all') {
+      const deck = [];
+      BASE_FLASHCARDS.forEach((card) => {
+        if (topicFilter === 'all' || topicFilter === card.mod) {
+          deck.push({ ...card, studentNote: '' });
+        }
+      });
+
+      // Include student's custom notes/terms as flashcards too
+      MODULES_DATA.forEach((mod) => {
+        if (topicFilter !== 'all' && topicFilter !== mod.id) return;
+        const customs = appState.customNotes[mod.id] || [];
+        customs.forEach((c) => {
+          if ((c.title || '').trim()) {
+            deck.push({
+              mod: mod.id,
+              modLabel: `${mod.title} (Custom)`,
+              front: c.title,
+              back: c.body || '(No explanation written yet)',
+              studentNote: 'Custom term added by you'
+            });
+          }
+        });
+      });
+
+      return deck;
+    }
+
+    function openFlashcards() {
+      const filterSelect = document.getElementById('fc-topic-filter');
+      filterSelect.value = currentFilter;
+      flashcardDeck = buildFlashcardDeck(currentFilter);
+      fcIndex = 0;
+      renderCurrentFlashcard();
+      document.getElementById('flashcard-modal').classList.remove('hidden');
+    }
+
+    function closeFlashcards() {
+      document.getElementById('flashcard-modal').classList.add('hidden');
+    }
+
+    function filterFlashcards() {
+      const val = document.getElementById('fc-topic-filter').value;
+      flashcardDeck = buildFlashcardDeck(val);
+      fcIndex = 0;
+      renderCurrentFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = flashcardDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcardDeck[i], flashcardDeck[j]] = [flashcardDeck[j], flashcardDeck[i]];
+      }
+      fcIndex = 0;
+      renderCurrentFlashcard();
+      showToast('Flashcard deck shuffled!');
+    }
+
+    function renderCurrentFlashcard() {
+      const inner = document.getElementById('fc-inner');
+      inner.classList.remove('is-flipped');
+
+      if (!flashcardDeck.length) {
+        document.getElementById('fc-counter').textContent = '0 cards';
+        document.getElementById('fc-front-text').textContent = 'No flashcards in this filter';
+        document.getElementById('fc-back-text').textContent = '';
+        return;
+      }
+
+      const card = flashcardDeck[fcIndex];
+      document.getElementById('fc-counter').textContent = `Card ${fcIndex + 1} of ${flashcardDeck.length}`;
+      document.getElementById('fc-badge').textContent = card.modLabel;
+      document.getElementById('fc-front-text').textContent = card.front;
+      document.getElementById('fc-back-text').textContent = card.back;
+      document.getElementById('fc-student-answer').textContent = card.studentNote || '';
+    }
+
+    function flipFlashcard() {
+      document.getElementById('fc-inner').classList.toggle('is-flipped');
+    }
+
+    function nextFlashcard() {
+      if (!flashcardDeck.length) return;
+      fcIndex = (fcIndex + 1) % flashcardDeck.length;
+      renderCurrentFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (!flashcardDeck.length) return;
+      fcIndex = (fcIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+      renderCurrentFlashcard();
+    }
+
+    /**
+     * Non-intrusive Toast Notification
+     */
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-white transition-all duration-300 ${
+        isError ? 'bg-rose-600' : 'bg-forest-900 border border-brand-400/50'
+      }`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    /**
+     * Initialize App on DOM Load
+     */
+    // Cloudflare D1 student progress and identity handling
+    function setCloudBadge(text, stateType = 'ok') {
+      const statusEl = document.getElementById('autosave-badge');
+      if (!statusEl) return;
+      const dotColor = stateType === 'saving' ? 'bg-amber-300' : stateType === 'error' ? 'bg-rose-400' : 'bg-emerald-300';
+      statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span> ${text}`;
+    }
+
+    function normalizeStudentIdentity(firstName, lastInitial, classPeriod) {
+      const first = String(firstName || '').trim();
+      const initial = String(lastInitial || '').trim().slice(0, 1).toUpperCase();
+      const period = String(classPeriod || '').trim();
+      if (!first || !/^[a-zA-Z'-]+$/.test(first) || !/^[A-Z]$/.test(initial) || !period) return null;
+      return { firstName: first, lastInitial: initial, classPeriod: period };
+    }
+
+    function updateStudentControls() {
+      const loadButton = document.getElementById('load-student-btn');
+      const switchButton = document.getElementById('switch-student-btn');
+      const help = document.getElementById('student-login-help');
+      if (loadButton) loadButton.classList.toggle('hidden', !!currentStudent);
+      if (switchButton) switchButton.classList.toggle('hidden', !currentStudent);
+      if (help) help.textContent = currentStudent
+        ? `Progress is connected to ${currentStudent.firstName} ${currentStudent.lastInitial}. • ${currentStudent.classPeriod}`
+        : 'Enter your first name, last initial, and class period. Your progress will load automatically on this device next time.';
+    }
+
+    async function loadStudentProgress() {
+      const identity = normalizeStudentIdentity(
+        document.getElementById('student-name').value,
+        document.getElementById('student-last-initial').value,
+        document.getElementById('student-period').value
+      );
+      if (!identity) {
+        showToast('Enter a valid first name, one last initial, and class period.', true);
+        return;
+      }
+
+      currentStudent = identity;
+      try { localStorage.setItem(STUDENT_IDENTITY_KEY, JSON.stringify(identity)); } catch (err) {}
+      appState = getDefaultState();
+      appState.studentName = identity.firstName;
+      appState.studentLastInitial = identity.lastInitial;
+      appState.studentPeriod = identity.classPeriod;
+      updateStudentControls();
+      renderAllModules();
+      setCloudBadge('Loading progress...', 'saving');
+      await fetchStudentProgress(identity);
+    }
+
+    async function fetchStudentProgress(identity) {
+      isLoadingFromCloud = true;
+      let shouldSyncAfterLoad = false;
+      const localBackup = readLocalStudentState(identity);
+      const params = new URLSearchParams(identity);
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/progress?${params.toString()}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data.success) throw new Error(data.error || 'Could not load progress');
+
+        if (data.found && data.progress) {
+          appState = mergeWithDefaults(data.progress);
+          setCloudBadge('Progress loaded from Cloudflare', 'ok');
+          showToast('Your saved progress was loaded!');
+        } else if (localBackup) {
+          appState = localBackup;
+          setCloudBadge('Loaded browser backup • syncing to Cloudflare', 'saving');
+          shouldSyncAfterLoad = true;
+        } else {
+          appState = getDefaultState();
+          setCloudBadge('New student • ready to save', 'ok');
+          shouldSyncAfterLoad = true;
+        }
+      } catch (err) {
+        appState = localBackup || getDefaultState();
+        shouldSyncAfterLoad = !!localBackup;
+        setCloudBadge(localBackup ? 'Cloud unavailable • browser backup loaded' : 'Cloud connection error', 'error');
+        if (!localBackup) showToast('Could not connect to Cloudflare. Try loading again.', true);
+      } finally {
+        appState.studentName = identity.firstName;
+        appState.studentLastInitial = identity.lastInitial;
+        appState.studentPeriod = identity.classPeriod;
+        isLoadingFromCloud = false;
+        saveState(true);
+        renderAllModules();
+        updateStudentControls();
+        if (shouldSyncAfterLoad) queueCloudSync();
+      }
+    }
+
+    function queueCloudSync() {
+      if (isLoadingFromCloud || !currentStudent) return;
+      setCloudBadge('Saving progress...', 'saving');
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => saveProgressToCloud(), 1000);
+    }
+
+    async function saveProgressToCloud() {
+      if (!currentStudent || isLoadingFromCloud) return;
+      const nameInput = document.getElementById('student-name');
+      const initialInput = document.getElementById('student-last-initial');
+      const periodInput = document.getElementById('student-period');
+      appState.studentName = currentStudent.firstName;
+      appState.studentLastInitial = currentStudent.lastInitial;
+      appState.studentPeriod = currentStudent.classPeriod;
+      if (nameInput) nameInput.value = currentStudent.firstName;
+      if (initialInput) initialInput.value = currentStudent.lastInitial;
+      if (periodInput) periodInput.value = currentStudent.classPeriod;
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...currentStudent, progress: appState })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || `HTTP ${response.status}`);
+        setCloudBadge('Saved to Cloudflare', 'ok');
+      } catch (err) {
+        setCloudBadge('Saved on this device • cloud retry needed', 'error');
+      }
+    }
+
+    function switchStudent() {
+      clearTimeout(cloudSyncTimer);
+      currentStudent = null;
+      try { localStorage.removeItem(STUDENT_IDENTITY_KEY); } catch (err) {}
+      appState = getDefaultState();
+      document.getElementById('student-name').value = '';
+      document.getElementById('student-last-initial').value = '';
+      document.getElementById('student-period').value = '';
+      updateStudentControls();
+      renderAllModules();
+      setCloudBadge('Choose student', 'ok');
+      showToast('Ready for the next student. Saved progress remains in the database.');
+    }
+
+    // Quiz Me uses the study guide's existing questions and key ideas.
+    let quizDeck = [];
+    let quizIndex = 0;
+    let quizCorrect = 0;
+    let quizReview = 0;
+    let quizMarked = false;
+
+    function buildQuizDeck(topicFilter = 'all') {
+      const deck = [];
+      MODULES_DATA.forEach((mod) => {
+        if (topicFilter !== 'all' && topicFilter !== mod.id) return;
+        mod.subsections.forEach((sub) => {
+          if (sub.type === 'questions') {
+            sub.items.forEach((item) => deck.push({
+              module: mod.title,
+              question: item.prompt,
+              hint: item.hint || 'Review this topic in your study guide.'
+            }));
+          } else if (sub.type === 'matching') {
+            sub.rows.forEach((row) => deck.push({
+              module: mod.title,
+              question: `Which cybersecurity term matches this description: ${row.desc}?`,
+              hint: row.answer
+            }));
+          } else if (sub.type === 'network-chart') {
+            sub.rows.forEach((row) => deck.push({
+              module: mod.title,
+              question: `For ${row.label} (${row.sublabel}), what area does it cover and what is one example?`,
+              hint: `Coverage: ${row.hintArea} Example: ${row.hintExample}`
+            }));
+          } else if (sub.type === 'connection-chart') {
+            sub.rows.forEach((row) => deck.push({
+              module: mod.title,
+              question: `What kind of signal carries information through ${row.label}?`,
+              hint: row.hintSignal
+            }));
+          } else if (sub.type === 'pii-table') {
+            sub.rows.forEach((row) => deck.push({
+              module: mod.title,
+              question: `Could “${row.label}” be personally identifiable information (PII)? Explain.`,
+              hint: row.hint
+            }));
+          }
+        });
+      });
+      return deck;
+    }
+
+    function openQuizMe() {
+      quizDeck = buildQuizDeck(currentFilter);
+      for (let i = quizDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quizDeck[i], quizDeck[j]] = [quizDeck[j], quizDeck[i]];
+      }
+      quizIndex = 0;
+      quizCorrect = 0;
+      quizReview = 0;
+      quizMarked = false;
+      renderQuizQuestion();
+      document.getElementById('quiz-modal').classList.remove('hidden');
+    }
+
+    function closeQuizMe() {
+      document.getElementById('quiz-modal').classList.add('hidden');
+    }
+
+    function renderQuizQuestion() {
+      const questionEl = document.getElementById('quiz-question');
+      const hintBox = document.getElementById('quiz-hint');
+      const response = document.getElementById('quiz-response');
+      if (!quizDeck.length) {
+        document.getElementById('quiz-counter').textContent = 'No questions available';
+        questionEl.textContent = 'There are no questions in this section.';
+        return;
+      }
+      const item = quizDeck[quizIndex];
+      document.getElementById('quiz-counter').textContent = `Question ${quizIndex + 1} of ${quizDeck.length}`;
+      document.getElementById('quiz-module').textContent = item.module;
+      questionEl.textContent = item.question;
+      document.getElementById('quiz-hint-text').textContent = item.hint;
+      document.getElementById('quiz-score').textContent = `${quizCorrect} knew it • ${quizReview} to review`;
+      hintBox.classList.add('hidden');
+      document.getElementById('quiz-hint-button').textContent = 'Show Study Hint';
+      response.value = '';
+      quizMarked = false;
+    }
+
+    function toggleQuizHint() {
+      const hint = document.getElementById('quiz-hint');
+      const showing = hint.classList.toggle('hidden') === false;
+      document.getElementById('quiz-hint-button').textContent = showing ? 'Hide Study Hint' : 'Show Study Hint';
+    }
+
+    function markQuizAnswer(knewIt) {
+      if (quizMarked) return;
+      if (knewIt) quizCorrect++;
+      else quizReview++;
+      quizMarked = true;
+      document.getElementById('quiz-score').textContent = `${quizCorrect} knew it • ${quizReview} to review`;
+      showToast(knewIt ? 'Nice work!' : 'Keep practicing this one.');
+    }
+
+    function nextQuizQuestion() {
+      if (!quizDeck.length) return;
+      if (!quizMarked) {
+        showToast('Choose “I Knew It” or “Need More Practice” first.', true);
+        return;
+      }
+      if (quizIndex >= quizDeck.length - 1) {
+        showToast(`Quiz finished! ${quizCorrect} knew it • ${quizReview} to review.`);
+        closeQuizMe();
+        return;
+      }
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadState();
+      renderAllModules();
+      updateStudentControls();
+
+      document.getElementById('student-date').addEventListener('input', (e) => {
+        appState.studentDate = e.target.value;
+        saveState();
+      });
+      document.getElementById('unit-extra-notes').addEventListener('input', (e) => {
+        appState.unitExtraNotes = e.target.value;
+        saveState();
+      });
+
+      let cachedStudent = null;
+      try { cachedStudent = JSON.parse(localStorage.getItem(STUDENT_IDENTITY_KEY) || 'null'); } catch (err) {}
+      if (cachedStudent) {
+        const identity = normalizeStudentIdentity(cachedStudent.firstName, cachedStudent.lastInitial, cachedStudent.classPeriod);
+        if (identity) {
+          currentStudent = identity;
+          document.getElementById('student-name').value = identity.firstName;
+          document.getElementById('student-last-initial').value = identity.lastInitial;
+          document.getElementById('student-period').value = identity.classPeriod;
+          updateStudentControls();
+          await fetchStudentProgress(identity);
+        }
+      }
+    });
+
+    window.addEventListener('beforeprint', syncPrintMirrors);
+
+  </script>
+</body>
+</html>
